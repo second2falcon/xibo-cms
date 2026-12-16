@@ -3202,6 +3202,44 @@ class Soap
     }
 
     /**
+     * The display's Operating Hours day part as JSON for the player, or null when none is set.
+     * {"start":"07:00","end":"19:00","exceptions":[{"day":"Sun","start":"00:00","end":"00:00"}]}
+     * @return string|null
+     */
+    protected function getOperatingHours(): ?string
+    {
+        $dayPartId = $this->display->getSetting('dayPartId', null, ['displayOverride' => true]);
+        if ($dayPartId === null) {
+            return null;
+        }
+
+        try {
+            $dayPart = $this->dayPartFactory->getById($dayPartId);
+        } catch (NotFoundException) {
+            return null;
+        }
+
+        if ($dayPart->isAlways || $dayPart->isCustom) {
+            return null;
+        }
+
+        $exceptions = [];
+        foreach ($dayPart->exceptions ?? [] as $exception) {
+            $exceptions[] = [
+                'day' => $exception['day'],
+                'start' => substr($exception['start'], 0, 5),
+                'end' => substr($exception['end'], 0, 5),
+            ];
+        }
+
+        return json_encode([
+            'start' => substr($dayPart->startTime, 0, 5),
+            'end' => substr($dayPart->endTime, 0, 5),
+            'exceptions' => $exceptions,
+        ]);
+    }
+
+    /**
      * Is the display currently inside operating hours?
      * @return bool
      * @throws \Xibo\Support\Exception\NotFoundException
