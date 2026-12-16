@@ -247,6 +247,16 @@ class Soap5 extends Soap4
                     $displayElement->appendChild($node);
                 }
 
+                // Operating hours as times, so Linux players can switch the screen (and TV) on and off.
+                if ($clientType == 'linux') {
+                    $operatingHours = $this->getOperatingHours();
+                    if ($operatingHours !== null) {
+                        $node = $return->createElement('operatingHours', $operatingHours);
+                        $node->setAttribute('type', 'string');
+                        $displayElement->appendChild($node);
+                    }
+                }
+
                 // Player upgrades
                 $version = '';
                 try {
